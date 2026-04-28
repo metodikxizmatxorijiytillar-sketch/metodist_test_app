@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktiv Test Tizimi (Audio bilan)</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #64748b;
+            --success-color: #22c55e;
+            --error-color: #ef4444;
+            --background-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Screens */
+        .screen {
+            padding: 30px;
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Screen */
+        .start-content {
+            text-align: center;
+        }
+
+        .start-content h2 {
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .start-content p {
+            color: var(--text-sub);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* Question Area */
+        .question-meta {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 100px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: #eef2ff;
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--error-color);
+            border-color: var(--error-color);
+            color: white;
+            opacity: 0.6;
+        }
+
+        /* Feedback Message */
+        .feedback-msg {
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            min-height: 24px;
+            text-align: center;
+        }
+        
+        .feedback-msg.success { color: var(--success-color); }
+        .feedback-msg.error { color: var(--error-color); }
+
+        /* Controls */
+        .controls {
+            margin-top: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            background-color: var(--secondary-color);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Result Screen */
+        .result-card {
+            text-align: center;
+            background: #f8fafc;
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: white;
+            border: 8px solid var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .result-info {
+            margin-bottom: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <header>
+        <h1>Pedagogik Test Tizimi (Audio)</h1>
+    </header>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen active">
+        <div class="start-content">
+            <h2>Xush kelibsiz!</h2>
+            <p>
+                Bazada <span id="totalQuestionsDisplay">0</span> ta savol mavjud.<br>
+                Har bir savolga 3 ta variant beriladi. To'g'ri va noto'g'ri javoblarda audio signal eshitiladi.
+            </p>
+            <button class="btn" onclick="startQuiz()">Testni boshlash</button>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+        <div class="question-meta">Mavzu: <span id="topicDisplay">Mavzu</span></div>
+        <div class="question-text" id="questionText">Savol matni bu yerda bo'ladi...</div>
+        
+        <div class="options-grid" id="optionsContainer">
+            <!-- Options will be injected here via JS -->
+        </div>
+
+        <div class="feedback-msg" id="feedbackMessage"></div>
+
+        <div class="controls">
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Keyingi savol</button>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen">
+        <div class="result-card">
+            <h2>Natija</h2>
+            <br>
+            <div class="score-circle" id="finalScore">0%</div>
+            <div class="result-info">
+                <p>Siz <span id="correctCount">0</span> ta to'g'ri va <span id="wrongCount">0</span> ta noto'g'ri javob berdingiz.</p>
+            </div>
+            <button class="btn" onclick="restartQuiz()">Qayta boshlash</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* 
+       Foydalanuvchi tomonidan yuborilgan ma'lumotlar to'plami. 
+    */
+    const rawData = `
+HEAD | ID | Mavzu nomi | Savol | Variant_A (To'g'ri) | Variant_B | Variant_C | Konikma | 
+0 | 1 | Ta'lim nazariyalari va ularning amaliyotdagi tatbiqi | Konstruktivizm nazariyasida bilim qanday shakllanadi? | O'quvchi o'z tajribasi va oldingi bilimlari asosida o'zi quradi | O'qituvchi tayyor ma'lumotni o'quvchi xotirasiga ko'chiradi | Faqat darslikdagi matnlarni yodlash orqali | Konstruktivist o‘qituvchining o‘ziga xos xususiyatlari va o'quvchi roli. | 
+1 | 1 | Ta'lim nazariyalari va ularning amaliyotdagi tatbiqi | Bixeviorizm nazariyasiga ko'ra o'qitishning asosiy mexanizmi nima? | Rag'batlantirish va takrorlash (stul-reaksiya) | Ichki aqliy jarayonlarni tahlil qilish | O'quvchining erkin ijodiy faoliyati | Bixeviorizm g'oyasining ta'limdagi o'rni va rag'batlantirish. | 
+2 | 1 | Ta'lim nazariyalari va ularning amaliyotdagi tatbiqi | Konstruktivist o'qituvchi darsda qaysi rolni bajaradi? | Konsultant, tashkilotchi va muvofiqlashtiruvchi | Nazoratchi va faqat bilim beruvchi | O'quvchilar o'rniga barcha topshiriqlarni bajaruvchi | O'qituvchining muammoli, yo'naltirilgan tadqiqotdagi roli. | 
+3 | 1 | Ta'lim nazariyalari va ularning amaliyotdagi tatbiqi | Kognitivizm nazariyasi asosiy e'tiborni nimaga qaratadi? | Axborotni qabul qilish, qayta ishlash va xotirada saqlashga | Faqat tashqi xatti-harakatlarga | Faqat jismoniy rivojlanishga | Ta'lim nazariyalarining mazmun-mohiyatini tushunish. | 
+4 | 1 | Ta'lim nazariyalari va ularning amaliyotdagi tatbiqi | Bola yangi ko'nikmalarni qanday o'zlashtirishi samarali hisoblanadi? | Real hayotdan ajralmagan holda va mavjud bilimlar asosida | Faqat nazariy qoidalarni yodlab olish orqali | Faqat o'qituvchining ma'ruzasini tinglash orqali | Yangi ko'nikmalarni real hayot bilan bog'lash ko'nikmasi. | 
+5 | 2 | Ta'limda inklyuziya va ehtiyojlarga asoslangan diferentsial yondashuv | Inklyuziv ta'limning psixologik-pedagogik asosi nimaga tayanadi? | Har bir bolaning o'rganishga bo'lgan huquqi va qobiliyatiga | Faqat iqtidorli bolalar bilan ishlashga | Alohida ehtiyojli bolalarni umumiy ta'limdan ajratishga | Inklyuziv ta’limning psixologik-pedagogik asoslari. | 
+6 | 2 | Ta'limda inklyuziya va ehtiyojlarga asoslangan diferentsial yondashuv | Differentsial (tabaqalashtirilgan) ta'limda o'qituvchi nimani o'zgartira oladi? | O'quv mazmuni, jarayoni va mahsulotini o'quvchi ehtiyojiga qarab | Faqat darsning boshlanish vaqtini | O'quvchilarning ism-sharifini | Inklyuziv va differentsial ta’limning qiyosiy tavsiflari. | 
+7 | 2 | Ta'limda inklyuziya va ehtiyojlarga asoslangan diferentsial yondashuv | Inklyuziv sinf o'qituvchisi uchun eng muhim ko'nikma? | Moslashuvchanlik va har bir bolaga individual yondashuv | Faqat o'z fanini mukammal bilish | O'quvchilarni intizomga qat'iy rioya qildirish | Bolaning individual ehtiyojlarini tushunish. | 
+8 | 2 | Ta'limda inklyuziya va ehtiyojlarga asoslangan diferentsial yondashuv | Tabaqalashtirilgan yondashuvda "topshiriq mahsuloti" deganda nima tushuniladi? | O'quvchining o'zlashtirgan bilimini namoyish etish usuli | Faqat yozma imtihon ishi | Sotib olingan o'quv qurollari | Differensial yondashuv elementlarini qo'llash. | 
+9 | 2 | Ta'limda inklyuziya va ehtiyojlarga asoslangan diferentsial yondashuv | Inklyuziv ta'limda "to'siqsiz muhit" faqat bino konstruksiyasini anglatadimi? | Yo'q, u ijtimoiy va psixologik to'siqlarni ham o'z ichiga oladi | Ha, faqat panduslar va keng eshiklarni anglatadi | Faqat kompyuterlar bilan ta'minlanganlikni anglatadi | Inklyuziv ta'limning metodologik asoslari. | 
+10 | 3 | Baholash mezonlari va metodikasi | O'qituvchi faoliyatini 5 ballik tizimda baholashda "kuchli" daraja qanday aniqlanadi? | O'qituvchi barcha belgilangan kriteriylarni yuqori saviyada bajarganda | O'qituvchi darsda faqat bitta metoddan foydalanganda | O'qituvchi faqat dars rejasiga ega bo'lganda | O'qituvchi faoliyatini baholash va tahlil qilish. | 
+11 | 3 | Baholash mezonlari va metodikasi | Metodik monitoringda o'qituvchining "zaif" tomonlari qanday aniqlanadi? | Dars kuzatish va belgilangan mezonlar (rubrika) asosida | Faqat o'quvchilarning baholari orqali | Faqat o'qituvchining ish stajiga qarab | Monitoring natijalarini ob'ektiv tahlil qilish. | 
+12 | 3 | Baholash mezonlari va metodikasi | Baholash mezonlarining (Rubrics) asosiy vazifasi nima? | Baholash jarayonini shaffof va adolatli qilish | O'quvchining ballarini kamaytirish | O'qituvchining hisobotlarini ko'paytirish | Baholashning shaffof mezonlarini ishlab chiqish. | 
+13 | 4 | Gamifikatsiya va Speaking strategiyalari | A1 darajasidagi o'quvchilarda nutqiy ko'nikmalarni rivojlantirishda o'yinning o'rni? | Motivatsiyani oshiradi va til o'rganishdagi stressni kamaytiradi | Faqat grammatikani tezroq yodlatadi | Dars vaqtini bekor o'tkazishga yordam beradi | Gamifikatsiyaning speaking strategiyalaridagi roli. | 
+14 | 4 | Gamifikatsiya va Speaking strategiyalari | "Speaking"ni rivojlantirishda "Gamifikatsiya" elementlaridan biri - "Liderlar jadvali" nima uchun kerak? | O'quvchilar o'rtasida sog'lom raqobatni shakllantirish uchun | O'quvchilarni bir-biridan ajratish uchun | Faqat darsning oxirida baholash uchun | Motivatsiyani o'yin elementlari orqali oshirish. | 
+15 | 5 | Zamonaviy dars tahlili va monitoring | Dars tahlilida "o'quvchiga yo'naltirilgan ta'lim" qanday belgilar bilan aniqlanadi? | O'quvchining darsda faolligi va mustaqil fikr bildirishi bilan | O'qituvchining dars bo'yi ma'ruza qilishi bilan | O'quvchilarning faqat jim o'tirishi bilan | Darsni tizimli tahlil qilish va o'quvchi faolligini baholash. | 
+16 | 3 | Baholash mezonlari | Kriterial baholashning an'anaviy baholashdan asosiy farqi nima? | Baholashning oldindan belgilangan aniq mezonlarga asoslanishi | Faqat o'qituvchining tajribasiga tayanishi | O'quvchilarni bir-biriga solishtirib baholash | Baholashning shaffof mezonlarini ishlab chiqish. | 
+17 | 3 | Baholash mezonlari | Formativ baholash darsning qaysi bosqichida o'tkaziladi? | Dars jarayonida muntazam ravishda | Faqat darsning boshida | Faqat chorak yakunida | O'quvchi o'sishini doimiy monitoring qilish. | 
+18 | 3 | Baholash mezonlari | Rubrikada "darajalar" (levels) nima uchun xizmat qiladi? | O'quvchi bajargan ishning sifat darajasini aniqlash uchun | Faqat o'quvchilarni guruhlarga ajratish uchun | Dars vaqtini tejash uchun | Baholash mezonlarini sifat darajalariga ajratish. | 
+19 | 3 | Baholash mezonlari | 5 ballik tizimda "3" bahosi metodik jihatdan qanday tavsiflanadi? | Maqsadga qisman erishildi, kamchiliklar mavjud | Maqsadga mutlaqo erishilmadi | Maqsadga to'liq va xatosiz erishildi | O'qituvchi faoliyatini mezonlar asosida tahlil qilish. | 
+20 | 3 | Baholash mezonlari | Summativ baholashning asosiy vazifasi nima? | Ma'lum bir bosqich yakunida bilimlarni rasmiy qayd etish | O'quvchiga dars davomida yo'nalish berish | O'quvchini darsga qiziqtirish | Yakuniy natijalarni ob'ektiv baholash. | 
+21 | 3 | Baholash mezonlari | O'qituvchi faoliyatini baholashda "kuchli" (5 ball) darajasi uchun nima talab etiladi? | Barcha kriteriylarning tizimli va natijali bajarilishi | Faqat dars konspektining mavjudligi | O'qituvchining ko'p yillik ish staji | O'qituvchi mahoratini kriterial tahlil qilish. | 
+22 | 3 | Baholash mezonlari | O'z-o'zini baholash (Self-assessment) o'quvchida qaysi ko'nikmani rivojlantiradi? | Metakognitiv (o'z o'rganishini tushunish) ko'nikmalarni | Faqat xotirani kuchaytiradi | Raqobatbardoshlikni oshiradi | O'quvchilarni mustaqil baholashga o'rgatish. | 
+23 | 3 | Baholash mezonlari | Monitoring natijalari o'qituvchiga nima uchun kerak? | O'z faoliyatini tahlil qilish va rivojlantirish rejasi uchun | Faqat rahbarlarga hisobot berish uchun | Ish haqini oshirishni so'rash uchun | Monitoring ma'lumotlaridan rivojlanish uchun foydalanish. | 
+24 | 3 | Baholash mezonlari | Baholashda "validlilik" (validity) nima degani? | Testning aynan o'tilgan mavzuni o'lchay olishi | Testning qiyinlik darajasi yuqoriligi | Test savollarining soni ko'pligi | Baholash vositalarining sifatini aniqlash. | 
+25 | 3 | Baholash mezonlari | Feedback (qayta aloqa) qanday bo'lishi eng samarali hisoblanadi? | Konstruktiv, aniq va rivojlanishga yo'naltirilgan | Faqat xatolarni ko'rsatuvchi | Faqat maqtovdan iborat | Samarali qayta aloqa berish ko'nikmasi. | 
+26 | 3 | Baholash mezonlari | Deskriptor nima? | Kriteriy bo'yicha kutilayotgan aniq harakat tavsifi | O'qituvchining ish rejasi | O'quvchining jismoniy holati | Baholash mezonlari uchun deskriptorlar tuzish. | 
+27 | 3 | Baholash mezonlari | Peer-assessment nima degani? | O'quvchilarning bir-birini baholashi | Ota-onalarning o'qituvchini baholashi | Direktorning o'qituvchini baholashi | Hamkorlikda baholash metodlarini qo'llash. | 
+28 | 3 | Baholash mezonlari | Diagnostik baholash qachon o'tkaziladi? | Yangi mavzu yoki kurs boshlanishidan oldin | Darsning o'rtasida | Imtihon vaqtida | O'quvchilarning boshlang'ich bilimini aniqlash. | 
+29 | 3 | Baholash mezonlari | Baholashda "shaffoflik" qanday ta'minlanadi? | Mezonlarni baholashdan oldin o'quvchilarga e'lon qilish bilan | Baholarni yashirin saqlash bilan | Faqat direktorga bildirish bilan | Baholash jarayonining ochiqligini ta'minlash. | 
+30 | 3 | Baholash mezonlari | Portfoliyo baholashning afzalligi nimada? | O'quvchining uzoq muddatli progressini ko'rish imkoniyati | Vaqtni tejashi | Tekshirishning osonligi | Progressiv baholash usullarini qo'llash. | 
+31 | 3 | Baholash mezonlari | Standartlashtirilgan testlar nima uchun xizmat qiladi? | Keng ko'lamda bilimlarni bir xil mezon bilan o'lchash uchun | Faqat ijodiy qobiliyatni tekshirish uchun | O'quvchilarni jazolash uchun | Tashqi monitoring mexanizmlarini tushunish. | 
+32 | 3 | Baholash mezonlari | Baholash mezonlarida "izchillik" (reliability) nima? | Turli vaqtlarda baholaganda natijaning o'xshash chiqishi | Savollarning rang-barangligi | O'qituvchining kayfiyatiga bog'liqligi | Baholashning ishonchliligini ta'minlash. | 
+33 | 3 | Baholash mezonlari | Metodik monitoringda "ob'ektivlik" qanday ta'minlanadi? | Shaxsiy fikrga emas, fakt va dalillarga tayanib | Faqat o'qituvchining so'ziga tayanib | Faqat o'quvchining kundaligiga qarab | Monitoringda xolislik ko'nikmasi. | 
+34 | 3 | Baholash mezonlari | O'qituvchining o'z faoliyatini "metodik zaif" deb topilishi nimani anglatadi? | Mezonlarning aksariyat qismi bajarilmaganligini | Faqat bitta darsda xato qilganini | O'quvchilar bilan hazillashganini | Metodik kamchiliklarni diagnostika qilish. | 
+35 | 3 | Baholash mezonlari | Rubrikalar o'qituvchiga qanday yordam beradi? | Tekshirish vaqtini tejaydi va adolatni ta'minlaydi | O'qituvchiga qo'shimcha ish yuklaydi | Faqat rasmiyatchilik uchun kerak | Ish vaqtini optimallashtirish va xolislik. | 
+36 | 4 | Gamifikatsiya | Gamifikatsiyaning ta'limdagi asosiy farqi nimada? | O'yin elementlarini o'yin bo'lmagan jarayonga tatbiq etish | Darsni faqat kompyuter o'yiniga aylantirish | Faqat tanaffusda o'yin o'ynash | Gamifikatsiyaning ta'limdagi o'rni va roli. | 
+37 | 4 | Gamifikatsiya | A1 darajadagi o'quvchilar uchun "Speaking"da eng katta to'siq nima? | Psixologik qo'rqinch va lug'at boyligi kamligi | Grammatik qoidalarni bilmaslik | Jismoniy charchoq | Nutqiy to'siqlarni bartaraf etish strategiyalari. | 
+38 | 4 | Gamifikatsiya | Gamifikatsiyaning "PBL" (Points, Badges, Leaderboards) elementi nima uchun kerak? | Tashqi motivatsiyani qo'llab-quvvatlash uchun | O'quvchilarni darsdan chalg'itish uchun | Faqat reyting hisobotini tuzish uchun | O'yin elementlari orqali jalb qilish ko'nikmasi. | 
+39 | 4 | Gamifikatsiya | "Information Gap" (Ma'lumotlar yetishmovchiligi) mashqining maqsadi nima? | O'quvchilarni muloqotga majbur qilish | Faqat yozma savodxonlikni oshirish | O'qituvchining vaqtini tejash | Speakingni rivojlantiruvchi interaktiv metodlar. | 
+40 | 4 | Gamifikatsiya | A1 darajasida "Scaffolding" (ko'prik) texnikasi qanday qo'llaniladi? | Tayanch so'zlar va iboralar bilan yordam berish orqali | O'quvchining o'rniga gapirib berish orqali | Xatolarni darhol qo'pol tarzda tuzatish orqali | Nutqiy ko'nikmalarni qo'llab-quvvatlash. | 
+41 | 4 | Gamifikatsiya | Gamifikatsiyada "Mission" (Missiya) tushunchasi nimani anglatadi? | O'quv maqsadining qiziqarli sarguzasht shaklida berilishi | Faqat uy vazifasini | Harbiy tayyorgarlik elementlarini | Ta'lim maqsadlarini o'yin shakliga o'tkazish. | 
+42 | 4 | Gamifikatsiya | Speaking strategiyalarida "Role-play" nima uchun samarali? | Real hayotiy vaziyatlarni modellashtirgani uchun | Faqat aktyorlik mahoratini oshgani uchun | Darsda kulgi yaratgani uchun | Situativ muloqot ko'nikmalarini shakllantirish. | 
+43 | 4 | Gamifikatsiya | A1 darajada o'quvchilarga qanday savollar berish tavsiya etiladi? | Sodda, yo'naltiruvchi va tanlovga asoslangan | Faqat falsafiy va ochiq savollar | Faqat ilmiy atamalardan iborat savollar | O'quvchi darajasiga mos savol berish texnikasi. | 
+44 | 4 | Gamifikatsiya | O'yinlashtirilgan darsda "Immediate Feedback" (Tezkor qayta aloqa) nima beradi? | O'quvchining o'z xatosini darhol anglab tuzatishini | O'quvchining darsga bo'lgan qiziqishini so'ndirishni | O'qituvchining charchashini | O'yin jarayonida o'rganishni optimallashtirish. | 
+45 | 4 | Gamifikatsiya | "Avatar" yaratish gamifikatsiyada o'quvchiga qanday ta'sir qiladi? | O'quv jarayoniga shaxsiy daxldorlik hissini oshiradi | Faqat rasm chizishni o'rgatadi | Dars intizomini buzadi | Shaxsga yo'naltirilgan ta'lim muhiti. | 
+46 | 4 | Gamifikatsiya | A1 darajasida nutqni rivojlantirishda "Drilling" (takrorlash) metodi qachon samarali? | Talaffuzni to'g'ri shakllantirishda | Insho yozishni o'rganishda | Murakkab matnlarni tahlil qilishda | Fonetik va leksik ko'nikmalarni mustahkamlash. | 
+47 | 4 | Gamifikatsiya | "Ice-breakers" (muzni erituvchi) mashqlari darsning qaysi qismida qo'llaniladi? | Darsning kirish qismida, muloqot muhitini yaratish uchun | Faqat dars yakunida | Imtihon vaqtida | Ijobiy o'quv muhitini yaratish ko'nikmasi. | 
+48 | 4 | Gamifikatsiya | Gamifikatsiyada "Leveling up" (darajaga ko'tarilish) nima beradi? | O'sish va muvaffaqiyat hissini | Faqat ko'proq uy vazifasini | O'qituvchidan qo'rquvni | Progressiv rivojlanishni rag'batlantirish. | 
+49 | 4 | Gamifikatsiya | "Total Physical Response" (TPR) metodi A1 darajasida qanday ishlaydi? | Harakatlar orqali so'zlarni o'rganish | Faqat darslikdan o'qish | Faqat audio tinglash | Kinestetik ta'lim usullarini qo'llash. | 
+50 | 4 | Gamifikatsiya | Gamifikatsiya darsida o'qituvchining roli? | O'yin boshqaruvchisi va yordamchi (Game master) | Faqat tomoshabin | Faqat hakam | Darsni boshqarishning innovatsion usullari. | 
+51 | 4 | Gamifikatsiya | A1 darajasida "Fluency" (ravonlik) va "Accuracy" (aniqlik) muvozanati qanday bo'ladi? | Boshlang'ich bosqichda ravonlik va motivatsiyaga ko'proq urg'u beriladi | Faqat grammatik xatolarga e'tibor beriladi | Ikkalasiga ham bir xil talab qo'yiladi | Kommunikativ kompetensiyani shakllantirish. | 
+52 | 4 | Gamifikatsiya | O'yin elementlari darsda qachon samarasiz bo'ladi? | O'yin o'quv maqsadi bilan bog'lanmagan bo'lsa | O'yin juda qiziqarli bo'lsa | Hamma o'quvchilar ishtirok etsa | Maqsadli o'yinlarni loyihalash ko'nikmasi. | 
+53 | 4 | Gamifikatsiya | "Storytelling" metodi nutqni rivojlantirishda qanday yordam beradi? | Ma'lumotlarni mantiqiy va ketma-ket bog'lashni o'rgatadi | Faqat ertak eshitishni o'rgatadi | Lug'at yodlashni kamaytiradi | Bog'lanishli nutqni shakllantirish. | 
+54 | 4 | Gamifikatsiya | A1 darajadagi o'quvchilar uchun "Picture Description" (Rasm tavsifi) metodi? | Vizual tayanch orqali nutqni osonlashtiradi | O'quvchini chalg'itadi | Faqat san'at darsida kerak | Ko'rgazmali nutq strategiyalari. | 
+55 | 4 | Gamifikatsiya | "Brainstorming" (Aqliy hujum) darsda nima beradi? | G'oyalar generatorini ishga tushiradi | Faqat charchoqni chiqaradi | Vaqtni isrof qiladi | Ijodiy va tanqidiy fikrlashni rag'batlantirish. | 
+56 | 5 | Dars tahlili | Dars tahlilining (observation) asosiy maqsadi nima? | Ta'lim sifatini yaxshilash va o'qituvchiga metodik yordam berish | O'qituvchining xatolarini qidirib jazolash | Hisobotlar sonini ko'paytirish | Darsni tizimli tahlil qilish va yordam berish. | 
+57 | 5 | Dars tahlili | Darsni kuzatishdan oldin nima qilish kerak? | Kuzatuv maqsadi va mezonlarini aniqlab olish | Faqat sinfga kirib o'tirish | O'qituvchining ish rejasini yirtib tashlash | Kuzatuvga tayyorgarlik ko'rish ko'nikmasi. | 
+58 | 5 | Dars tahlili | "O'quvchiga yo'naltirilgan" (Student-centered) dars tahlilida nima birinchi navbatda tekshiriladi? | O'quvchilarning faolligi va mustaqil ishlashi | O'qituvchining chiroyli gapirishi | Sinf xonasining tozaligi | O'quvchi faolligini baholash. | 
+59 | 5 | Dars tahlili | Darsning "metodik xaritasi" (lesson plan) tahlilida eng muhimi nima? | Maqsad va natijaning bir-biriga muvofiqligi | Slaydlar sonining ko'pligi | Qog'ozning rangli ekanligi | Dars ishlanmasini ekspertiza qilish. | 
+60 | 5 | Dars tahlili | Dars tahlilida "vaqtni boshqarish" (Time management) qanday baholanadi? | Har bir bosqichning rejalashtirilgan vaqtga mosligi | Darsning 5 daqiqa oldin tugashi | Faqat tanaffus vaqti | Dars vaqtini samarali taqsimlashni baholash. | 
+61 | 5 | Dars tahlili | O'qituvchi tomonidan qo'llanilgan "interaktiv metodlar" samaradorligi nima bilan o'lchanadi? | O'quvchilarning kutilgan natijaga erishganligi bilan | Sinfda shovqin bo'lganligi bilan | Metodning yangiligi bilan | Metodlarning dars maqsadiga mosligi. | 
+62 | 5 | Dars tahlili | Monitoring jarayonida "faktik ma'lumot" deganda nima tushuniladi? | Kuzatilgan aniq harakatlar va natijalar | O'qituvchi haqidagi umumiy tasavvur | Boshqa o'qituvchilarning gap-so'zlari | Dalillarga asoslangan tahlil ko'nikmasi. | 
+63 | 5 | Dars tahlili | Darsdan keyingi "Post-observation" suhbati qanday boshlanishi kerak? | O'qituvchining o'z darsiga bergan refleksiyasi bilan | Qat'iy tanqid bilan | Buyruq berish bilan | Pedagogik muloqot va etika. | 
+64 | 5 | Dars tahlili | Darsda AKTdan foydalanish samaradorligi qachon yuqori bo'ladi? | AKT dars maqsadiga erishishda vosita bo'lib xizmat qilsa | Faqat televizor yoqib qo'yilsa | Faqat ko'p rasm ko'rsatilsa | Raqamli ta'lim vositalarini baholash. | 
+65 | 5 | Dars tahlili | Dars tahlilida "tabaqalashtirilgan yondashuv" qanday kuzatiladi? | O'qituvchining turli darajadagi o'quvchilarga mos topshiriq berishi | Hamma bilan bir xil ishlashi | Faqat a'lochi o'quvchilarga savol berishi | Diferensial ta'limni monitoring qilish. | 
+66 | 5 | Dars tahlili | Monitoring natijasida aniqlangan "metodik muammo" qanday yoziladi? | Aniq fakt va uning ta'lim sifatiga ta'siri bilan | Umumiy va tushunarsiz gaplar bilan | O'qituvchining shaxsiyatiga tegib | Muammolarni aniq shakllantirish ko'nikmasi. | 
+67 | 5 | Dars tahlili | Dars tahlili varag'i (checklist) nima uchun kerak? | Tahlilning ob'ektivligi va tizimliligini ta'minlash uchun | O'qituvchini qo'rqitish uchun | Qog'ozbozlikni oshirish uchun | Tahlil vositalaridan to'g'ri foydalanish. | 
+68 | 5 | Dars tahlili | O'qituvchining darsdagi "nutq madaniyati" qanday baholanadi? | Nutqning aniqligi, ilmiyligi va o'quvchiga tushunarliligi | Nutqning juda balandligi | Nutqning juda tezligi | Pedagogik nutq kompetentsiyasini baholash. | 
+69 | 5 | Dars tahlili | Darsda "qayta aloqa" (feedback) tahlili nimani o'rganadi? | O'qituvchi o'quvchi javobiga qanday reaksiya berishini | O'quvchilarning bir-biriga salom berishini | Sinf xonasi haroratini | Darsdagi kommunikativ muhitni tahlil qilish. | 
+70 | 5 | Dars tahlili | Monitoringda "tizimlilik" nima degani? | Kuzatuvlarning ma'lum reja asosida doimiy o'tkazilishi | Faqat yilda bir marta kirish | Faqat muammo bo'lganda kirish | Monitoringni rejalashtirish va amalga oshirish. | 
+71 | 5 | Dars tahlili | Dars tahlilida "motivatsiya" qanday aniqlanadi? | O'quvchilarning qiziqishi va darsga jalb qilinganligi bilan | Sinfning tinchligi bilan | O'qituvchining ko'p gapirishi bilan | Motivatsion muhitni baholash ko'nikmasi. | 
+72 | 5 | Dars tahlili | Metodik tavsiya berishda "SMART" tamoyili nima degani? | Tavsiyaning aniq, o'lchanadigan va erishsa bo'ladiganligi | Tavsiyaning juda uzoqligi | Tavsiyaning umumiy ekanligi | Sifatli metodik tavsiyalar tayyorlash. | 
+73 | 5 | Dars tahlili | Dars kuzatuvchisi dars paytida qanday harakat qilishi kerak? | O'quv jarayoniga xalaqit bermasdan kuzatishi | Darsga aralashib, o'zi dars o'tishi | Telefonida o'yin o'ynab o'tirishi | Kuzatuvchining professional etikasi. | 
+74 | 5 | Dars tahlili | O'qituvchi faoliyatini "metodik mahoratli" deb baholash uchun? | U darsda barcha zamonaviy talablarni o'rinli qo'llay olsa | U faqat konspekti borligi uchun | U faqat maktabda ko'p yildan beri ishlagani uchun | Professional kompetentsiyani baholash. | 
+75 | 5 | Dars tahlili | Monitoring hisoboti (report) kimlar uchun mo'ljallangan? | O'qituvchi va metodik kengash uchun | Faqat arxiv uchun | Faqat o'quvchilar uchun | Monitoring natijalarini rasmiylashtirish. | 
+76 | 6 | O‘quv jarayonini loyihalashtirish. Darsning texnologik xaritasi | Darsning texnologik xaritasida "kutilayotgan natija" qachon aniqlanishi kerak? | Dars jarayoni rejalashtirilishidan oldin | Dars tugaganidan so'ng | Faqat imtihon vaqtida | O‘quv jarayonini maqsadli loyihalashtirish ko‘nikmasi. | 
+77 | 6 | O‘quv jarayonini loyihalashtirish. Darsning texnologik xaritasi | Texnologik xaritaning an'anaviy konspektdan asosiy farqi nima? | Darsning har bir bosqichi va faoliyatining o'zaro bog'liqligi | Faqat mavzu nomining yozilishi | Faqat foydalanilgan adabiyotlar ro'yxati | Darsni tizimli rejalashtirish va loyihalash. | 
+78 | 6 | O‘quv jarayonini loyihalashtirish. Darsning texnologik xaritasi | Dars bosqichlarini loyihalashda o'qituvchi va o'quvchi faoliyati qanday taqsimlanadi? | O'quvchi faolligi o'qituvchi faolligidan ustun bo'lishi kerak | O'qituvchi 90% vaqtni gapirish bilan o'tkazishi kerak | O'quvchilar faqat tinglovchi bo'lishi kerak | O'quvchiga yo'naltirilgan ta'limni loyihalash. | 
+79 | 7 | SMART texnologiyasi asosida o‘quv maqsadlarini shakllantirish | SMART maqsadlar tizimidagi "M" (Measurable) harfi nimani anglatadi? | Maqsadning o'lchanuvchanligi (natijani tekshirish imkoniyati) | Maqsadning murakkabligi | Maqsadning motivatsion ekanligi | O‘quv maqsadlarini aniq va o‘lchanadigan shaklda qo‘yish. | 
+80 | 7 | SMART texnologiyasi asosida o‘quv maqsadlarini shakllantirish | SMART bo'yicha "T" (Time-bound) mezoni darsda qanday aks etadi? | Maqsadga erishish uchun aniq vaqt chegarasining belgilanishi | Darsning tanaffussiz o'tilishi | O'qituvchining ish staji | Vaqtni boshqarish va maqsadga yo'naltirish. | 
+81 | 7 | SMART texnologiyasi asosida o‘quv maqsadlarini shakllantirish | Qaysi maqsad SMART tamoyiliga ko'proq mos keladi? | Dars yakunida o'quvchi 10 ta yangi so'zni nutqda ishlata oladi | O'quvchilar mavzuni yaxshi o'rganishadi | O'quvchilar darsda qatnashishadi | Sifatli va aniq maqsadlarni shakllantirish. | 
+82 | 8 | Interaktiv metodlar va "Flipped Classroom" (Teskarisiga o'qitish) | "Flipped Classroom" metodining asosiy g'oyasi nimadan iborat? | Nazariyani uyda o'rganib, darsda faqat amaliy topshiriq bajarish | Darsda faqat kitobdan o'qish | Nazariyani faqat maktabda o'rganish | Zamonaviy dars shakllarini qo'llash ko'nikmasi. | 
+83 | 8 | Interaktiv metodlar va "Flipped Classroom" (Teskarisiga o'qitish) | "Jigsaw" (mozaika) metodida o'quvchilar qanday ishlaydi? | Mavzuni bo'laklarga bo'lib, o'zaro o'rgatish orqali | Faqat o'qituvchi ko'rsatmasini bajarish orqali | Faqat yakka tartibda test ishlash orqali | Hamkorlikda o'qitish metodlaridan foydalanish. | 
+84 | 8 | Interaktiv metodlar va "Flipped Classroom" (Teskarisiga o'qitish) | Interaktiv metodlarning asosiy afzalligi nima? | O'quvchilarning dars jarayonida faol ishtirok etishi | O'qituvchining darsda dam olishi | Faqat chiroyli slaydlar ko'rsatish | O'quvchi faolligini oshiruvchi metodlarni tanlash. | 
+85 | 9 | O‘quvchilarda tanqidiy fikrlashni rivojlantirish strategiyalari | Tanqidiy fikrlashni rivojlantirishda "Blum taksonomiyasi"ning roli? | Savollarni oddiydan murakkabga (tahlil, sintez) yo'naltirish | Faqat bilimlarni yodlatish | Faqat rasm chizishni o'rgatish | Yuqori darajadagi fikrlash ko'nikmalarini shakllantirish. | 
+86 | 9 | O‘quvchilarda tanqidiy fikrlashni rivojlantirish strategiyalari | "Sinkveyn" metodi o'quvchida qaysi qobiliyatni shakllantiradi? | Ma'lumotni tahlil qilish va umumlashtirish (xulosa yasash) | Faqat chiroyli yozishni | Faqat tez o'qishni | Axborotni tahlil qilish va tizimlashtirish. | 
+87 | 9 | O‘quvchilarda tanqidiy fikrlashni rivojlantirish strategiyalari | O'quvchiga "Nima uchun shunday deb o'ylaysiz?" savolini berishdan maqsad? | Argumentlash va asoslash ko'nikmasini rivojlantirish | O'quvchini adashtirish | Vaqtni cho'zish | Tanqidiy va mantiqiy fikrlashni rag'batlantirish. | 
+88 | 10 | O‘quvchi va o‘qituvchi o‘rtasidagi kasbiy etika normalari | O'qituvchining kasbiy imidji deganda nima tushuniladi? | Tashqi ko'rinish, nutq madaniyati va professional xulq-atvor | Faqat kiyinish uslubi | Faqat diplomlar soni | O‘qituvchining kasbiy etikasiga rioya qilish. | 
+89 | 10 | O‘quvchi va o‘qituvchi o‘rtasidagi kasbiy etika normalari | Nizoli vaziyatlarda o'qituvchi qanday yo'l tutishi kerak? | Vaziyatni bosiqlik bilan tahlil qilib, konstruktiv hal etish | O'quvchini hamma oldida izza qilish | Vaziyatni e'tiborsiz qoldirish | Pedagogik konfliktlarni boshqarish ko'nikmasi. | 
+90 | 10 | O‘quvchi va o‘qituvchi o‘rtasidagi kasbiy etika normalari | O'qituvchining o'quvchilar bilan muloqotida "pedagogik takt" nima? | O'quvchining shaxsiyatini hurmat qilgan holda muomala qilish | Faqat buyruq berish | Haddan tashqari yaqin do'st bo'lish | Professional muloqot va etika qoidalarini qo'llash. | 
+91 | 11 | Ta’limda AKT va raqamli vositalar | Darsda multimedia vositalaridan foydalanishning asosiy maqsadi nima? | Axborotni vizuallashtirish va o'zlashtirish samaradorligini oshirish | O'qituvchining darsdagi nutqini to'liq almashtirish | Faqat o'quvchilarni darsda chalg'itish | Raqamli ta’lim resurslaridan maqsadli foydalanish. | 
+92 | 11 | Ta’limda AKT va raqamli vositalar | "Interaktiv doska"ning darsdagi eng muhim funksiyasi? | O'quvchi va o'quv materiali o'rtasida jonli aloqa o'rnatish | Faqat rasm ko'rsatish | Faqat matnni kattalashtirib berish | Interaktiv qurilmalar bilan ishlash ko'nikmasi. | 
+93 | 11 | Ta’limda AKT va raqamli vositalar | Raqamli ta'lim muhitida "bulutli texnologiyalar" (Cloud Computing) nima uchun kerak? | Ma'lumotlarni masofadan saqlash va hamkorlikda ishlash uchun | Faqat kompyuter xotirasini tozalash uchun | Faqat o'yin o'ynash uchun | Axborot texnologiyalari orqali hamkorlikni tashkil etish. | 
+94 | 12 | Masofaviy va aralash ta’lim (Blended Learning) | "Blended Learning" (Aralash ta'lim) modelining mohiyati nimada? | An'anaviy yuzma-yuz ta'lim va onlayn ta'limning kombinatsiyasi | Faqat uyda mustaqil o'qish | Faqat maktabda kompyuterda ishlash | Ta'limning turli shakllarini integratsiya qilish. | 
+95 | 12 | Masofaviy va aralash ta’lim (Blended Learning) | LMS (Learning Management System) platformasining asosiy vazifasi? | O'quv kurslarini boshqarish, nazorat qilish va baholash | Faqat elektron pochta xizmatini ko'rsatish | Faqat video qo'ng'iroqlar qilish | Masofaviy ta'lim platformalarini boshqarish. | 
+96 | 12 | Masofaviy va aralash ta’lim (Blended Learning) | Masofaviy ta'limda "sinxron aloqa" deganda nima tushuniladi? | O'qituvchi va o'quvchining bir vaqtda (real vaqtda) muloqot qilishi | Ma'lumotlarni elektron pochta orqali yuborish | Video darslarni istalgan vaqtda ko'rish | Onlayn muloqot formatlarini farqlash. | 
+97 | 13 | STEAM ta’lim yondashuvi | STEAM abbreviaturasidagi "A" harfi qaysi yo'nalishni anglatadi? | Arts (San'at va ijodkorlik) | Astronomy (Astronomiya) | Algebra (Algebra) | Fanlararo integratsiyani tushunish (STEAM). | 
+98 | 13 | STEAM ta’lim yondashuvi | STEAM yondashuvining an'anaviy o'qitishdan asosiy farqi? | Bir nechta fanlarni bitta loyiha atrofida birlashtirishi | Fanlarni faqat alohida o'qitishi | Faqat nazariy bilimlarni chuqurlashtirishi | Amaliy va integratsiyalashgan ta'limni tashkil etish. | 
+99 | 13 | STEAM ta’lim yondashuvi | STEAM darslarida "Engineering" (Muhandislik) bosqichi qanday amalga oshadi? | Muammoni hal qilish uchun aniq model yoki konstruksiya yaratish orqali | Faqat hisob-kitoblar qilish orqali | Faqat rasm chizish orqali | Muhandislik va texnik fikrlashni rivojlantirish. | 
+100 | 14 | Loyihaviy ta’lim metodi (PBL) | Loyihaviy ta'limning (Project-Based Learning) yakuniy natijasi nima bo'lishi kerak? | Aniq bir muammoning amaliy yechimi yoki mahsulot | Faqat o'quvchining olgan bahosi | Faqat o'qituvchining hisoboti | Loyihaviy faoliyatni natijaga yo'naltirish. | 
+101 | 14 | Loyihaviy ta’lim metodi (PBL) | Loyihaviy ta'limda o'qituvchi qaysi rolda bo'ladi? | Fasilitator va yo'naltiruvchi | Faqat bilim beruvchi manba | Faqat hakam va baholovchi | O'quvchilarning mustaqil loyiha ishini qo'llab-quvvatlash. | 
+102 | 14 | Loyihaviy ta’lim metodi (PBL) | Loyihaviy ta'lim o'quvchida qaysi 21-asr ko'nikmasini rivojlantirmaydi? | Mexanik yodlash ko'nikmasini | Hamkorlik (Collaboration) ko'nikmasini | Tanqidiy fikrlashni | Hayotiy ko'nikmalarni loyihalar orqali shakllantirish. | 
+103 | 15 | O‘qituvchining sotsial-psixologik kompetentligi | O'qituvchining "emotsional intellekti" (EQ) darsda qanday namoyon bo'ladi? | O'zining va o'quvchilarning his-tuyg'ularini tushunish va boshqarishda | Faqat darsni qat'iy intizomda o'tishda | O'quvchilar bilan doimiy hazillashishda | Pedagogik muloqot va emotsional barqarorlik. | 
+104 | 15 | O‘qituvchining sotsial-psixologik kompetentligi | Pedagogik nizolarni (konflikt) hal qilishning eng yaxshi usuli? | Konstruktiv muloqot va hamkorlikda yechim izlash | O'quvchini hamma oldida jazolash | Nizoni e'tiborsiz qoldirish | Nizoli vaziyatlarni professional boshqarish ko'nikmasi. | 
+105 | 15 | O‘qituvchining sotsial-psixologik kompetentligi | O'qituvchining "empatik tinglash" ko'nikmasi nimani anglatadi? | O'quvchini tushunishga harakat qilib, uning fikrini hurmat bilan tinglash | O'quvchi gapirayotganida o'z ishlari bilan shug'ullanish | O'quvchining gapini bo'lib, xatosini tuzatish | O'quvchi va o'qituvchi o'rtasida ishonchli muhit yaratish. | 
+106 | 16 | O‘qituvchining tadqiqotchilik faoliyati (Action Research) | "Action Research" (Harakatdagi tadqiqot)ning asosiy maqsadi nima? | Sinfdagi aniq bir muammoni aniqlash va uni amaliy hal etish | Faqat ilmiy daraja olish | Maktab ma'muriyatiga hisobot topshirish | Sinfdagi muammolarni ilmiy-amaliy tahlil qilish ko'nikmasi. | 
+107 | 16 | O‘qituvchining tadqiqotchilik faoliyati (Action Research) | Tadqiqotning "Refleksiya" bosqichida o'qituvchi nima qiladi? | Amalga oshirilgan ishlarning natijasini tahlil qiladi va xulosa chiqaradi | Faqat yangi reja tuzadi | O'quvchilarni jazolaydi | O'z faoliyatini tanqidiy tahlil qilish ko'nikmasi. | 
+108 | 16 | O‘qituvchining tadqiqotchilik faoliyati (Action Research) | Tadqiqot uchun ma'lumot yig'ishning eng samarali usuli? | Kuzatish, so'rovnomalar va o'quvchilarning ish namunalari | Faqat internetdan ma'lumot olish | Faqat boshqa o'qituvchilarning fikrini so'rash | Ma'lumotlarni yig'ish va interpretatsiya qilish. | 
+109 | 17 | Kreativlik va innovatsion yondashuv | Ta'limda "Divergent fikrlash" deganda nima tushuniladi? | Bitta muammoga bir nechta ijodiy yechimlar topish qobiliyati | Faqat bitta to'g'ri javobni qidirish | Ma'lumotni shunchaki yodlab olish | Ijodiy va kreativ fikrlashni shakllantirish. | 
+110 | 17 | Kreativlik va innovatsion yondashuv | Innovatsion ta'lim texnologiyasi an'anaviydan nimasi bilan farq qiladi? | O'quvchining shaxsiga yo'naltirilganligi va yangi natijalarga qaratilganligi | Faqat kompyuterdan foydalanishi bilan | Dars vaqtining uzoqligi bilan | Innovatsiyalarni darsga tatbiq etish ko'nikmasi. | 
+111 | 17 | Kreativlik va innovatsion yondashuv | O'qituvchining kreativligini nima cheklashi mumkin? | Qat'iy qoliplar va o'zgarishlardan qo'rqish | Erkin muhit va hamkorlik | O'quvchilarning savollari | Kreativ dars muhitini yaratish strategiyalari. | 
+112 | 18 | O‘quvchilarni motivatsiyalash texnikalari | "Ichki motivatsiya" (Intrinsic motivation) nima? | O'quvchining bilim olish jarayonining o'zidan zavqlanishi | Faqat baho olish uchun o'qish | Ota-onasidan qo'rqqani uchun o'qish | O'quvchilarning ichki qiziqishlarini uyg'otish. | 
+113 | 18 | O‘quvchilarni motivatsiyalash texnikalari | "O'sish mentaliteti" (Growth Mindset) tushunchasining mohiyati? | Qobiliyatlar mehnat va harakat orqali rivojlanishiga ishonish | Qobiliyat tug'ma va o'zgarmas deb hisoblash | Faqat iqtidorli bolalarga e'tibor berish | O'quvchilarda o'ziga ishonchni shakllantirish. | 
+114 | 18 | O‘quvchilarni motivatsiyalash texnikalari | O'quvchini rag'batlantirishning eng yaxshi usuli? | Uning harakati va erishgan kichik progressini e'tirof etish | Faqat eng yuqori bahoni qo'yish | Boshqa o'quvchilar bilan solishtirib pastga urish | Samarali rag'batlantirish texnikalari. | 
+115 | 19 | Darsda vaqtni boshqarish (Time management) | Darsda "Transition time" (o'tish vaqti) deganda nima tushuniladi? | Bir faoliyatdan ikkinchisiga o'tish uchun sarflanadigan vaqt | Tanaffus vaqti | Darsning tugash vaqti | Dars vaqtini samarali rejalashtirish. | 
+116 | 19 | Darsda vaqtni boshqarish (Time management) | Vaqtni noto'g'ri taqsimlashning asosiy oqibati? | Dars maqsadiga to'liq erishilmasligi | O'quvchilarning zerikishi | Sinf xonasining shovqin bo'lishi | Darsning har bir daqiqasidan unumli foydalanish. | 
+117 | 19 | Darsda vaqtni boshqarish (Time management) | "Piramida" qoidasiga ko'ra, darsning eng ko'p vaqti nimaga sarflanishi kerak? | O'quvchilarning mustaqil yoki amaliy faoliyatiga | O'qituvchining ma'ruzasiga | Tashkiliy qismga (davomat olishga) | O'quvchi faolligini ta'minlashda vaqt taqsimoti. | 
+118 | 20 | Pedagogik mahorat va uning komponentlari | Pedagogik texnika komponenti hisoblangan "Mimika" nima? | Yuz mushaklarining harakati orqali his-tuyg'ularni ifodalash | Qo'l harakatlari orqali tushuntirish | O'qituvchining yurish uslubi | Pedagogik texnika va muloqot madaniyati. | 
+119 | 20 | Pedagogik mahorat va uning komponentlari | Mahoratli o'qituvchining asosiy belgilari? | Kasbiy bilim, pedagogik takt va bolalarga bo'lgan muhabbat | Faqat ko'p kitob o'qiganligi | Faqat qattiqqo'lligi | Professional kompetentlikni rivojlantirish. | 
+120 | 20 | Pedagogik mahorat va uning komponentlari | Pedagogik "takt" deganda nima tushuniladi? | Har bir vaziyatda o'lchov va me'yorni saqlay bilish, ustozlik madaniyati | Faqat dars jadvaliga amal qilish | Faqat chiroyli kiyinish | Pedagogik etika va muomala mahorati. | 
+121 | 21 | Jamoaviy ish va korporativ madaniyat | Jamoaviy ishda "Sinergiya" effekti nimani anglatadi? | Umumiy natijaning alohida natijalar yig'indisidan yuqori bo'lishini | Har bir kishining faqat o'z ishini qilishini | Jamoada nizolar ko'payishini | Hamkorlikda ishlash va jamoaviy ruhni shakllantirish. | 
+122 | 21 | Jamoaviy ish va korporativ madaniyat | Jamoada rollarni taqsimlashda nima asosiy mezon bo'lishi kerak? | Har bir a'zoning kuchli tomonlari va salohiyati | Faqat yoshi va ish staji | Faqat rahbarning shaxsiy xohishi | Jamoani samarali boshqarish va rollarni taqsimlash. | 
+123 | 21 | Jamoaviy ish va korporativ madaniyat | Korporativ madaniyatning ta'lim muassasasidagi o'rni nima? | Umumiy maqsadlar yo'lida o'zaro ishonch va qadriyatlarni birlashtirish | Faqat maktab formasiga amal qilish | Faqat majlislarda qatnashish | Sog'lom ish muhiti va jamoaviy madaniyatni yaratish. | 
+124 | 22 | Media va axborot savodxonligi | "Feyk" (yolg'on) ma'lumotni aniqlashning birinchi qadami nima? | Ma'lumot manbasini va bir nechta mustaqil manbalarni tekshirish | Ma'lumotni darhol ijtimoiy tarmoqda ulashish | Faqat sarlavhaga qarab xulosa chiqarish | Axborotni saralash va tanqidiy tahlil qilish. | 
+125 | 22 | Media va axborot savodxonligi | Media-savodxonlik o'qituvchi uchun nima uchun muhim? | Axborot oqimidan to'g'ri va xavfsiz foydalanishni o'rgatish uchun | Faqat kompyuterni yoqishni bilish uchun | Faqat ijtimoiy tarmoqlarda reklama qilish uchun | Raqamli axborot xavfsizligi va madaniyatini shakllantirish. | 
+126 | 22 | Media va axborot savodxonligi | "Kiberbulling" tushunchasining ma'nosi nima? | Internet orqali amalga oshiriladigan ruhiy tazyiq va haqorat | Kompyuterning texnik nosozligi | Onlayn dars o'tish usuli | Internetdagi xavf-xatarlardan himoyalanish va himoya qilish. | 
+127 | 23 | Xalqaro baholash dasturlari (PISA, PIRLS) | PISA dasturi o'quvchilarning qaysi ko'nikmasini baholaydi? | Bilimlarni real hayotiy vaziyatlarda qo'llay olish qobiliyatini | Faqat darslikdagi qoidalarni yodlaganlik darajasini | Faqat rasm chizish mahoratini | Xalqaro baholash standartlari va ularning talablari. | 
+128 | 23 | Xalqaro baholash dasturlari (PISA, PIRLS) | PIRLS xalqaro baholash dasturining asosiy yo'nalishi nima? | Boshlang'ich sinf o'quvchilarining matnni o'qish va tushunish darajasi | Faqat matematika va tabiiy fanlar | Faqat xorijiy tillarni bilish darajasi | O'qish savodxonligini xalqaro mezonlar asosida baholash. | 
+129 | 23 | Xalqaro baholash dasturlari (PISA, PIRLS) | PISA testlarida "matematik savodxonlik" deganda nima tushuniladi? | Matematik fikrlash va muammolarni matematik usulda yechish | Faqat murakkab tenglamalarni yechish | Ko'paytirish jadvalini yoddan bilish | Mantiqiy va matematik fikrlashni rivojlantirish. | 
+130 | 24 | Tanqidiy fikrlash va muammoli ta'lim | Muammoli ta'limning (Problem-Based Learning) an'anaviydan farqi? | O'quvchi muammoni mustaqil tahlil qilib, yechim izlaydi | O'qituvchi tayyor yechimni aytib beradi | Faqat matnni o'qib berish bilan cheklanadi | Muammoli vaziyatlarni yaratish va yechish ko'nikmasi. | 
+131 | 24 | Tanqidiy fikrlash va muammoli ta'lim | "Fishbone" (Baliq skleti) diagrammasi darsda nima uchun qo'llaniladi? | Muammoning sabab va oqibatlarini vizual tahlil qilish uchun | Faqat biologiya darsida baliqlarni o'rganish uchun | O'quvchilarni guruhlarga ajratish uchun | Tahliliy va tizimli fikrlashni vizuallashtirish. | 
+132 | 24 | Tanqidiy fikrlash va muammoli ta'lim | Tanqidiy fikrlashni rivojlantiruvchi savollar qanday bo'ladi? | "Nima uchun?", "Agar shunday bo'lsa-chi?" kabi ochiq savollar | Faqat "Ha" yoki "Yo'q" deb javob beriladigan savollar | Faqat aniq sanalarni so'raydigan savollar | Savol berish texnikasi orqali fikrlashni stimullash. | 
+133 | 25 | O‘quvchilarni individual qo‘llab-quvvatlash | O'quvchilarni individual qo'llab-quvvatlashning asosi nima? | Har bir o'quvchining o'ziga xos sur'ati va imkoniyatini hisobga olish | Barcha o'quvchilardan bir xil natija talab qilish | Faqat orqada qolayotgan o'quvchilar bilan ishlash | Individual yondashuv va o'quvchi traektoriyasini tuzish. | 
+134 | 25 | O‘quvchilarni individual qo‘llab-quvvatlash | "Talent management" (Iqtidorlarni boshqarish) ta'limda qanday qo'llaniladi? | Iqtidorli bolalarni aniqlash va ularning salohiyatini rivojlantirish uchun | Faqat musobaqalarga tayyorlash uchun | Faqat o'quvchilarni saralash uchun | Iqtidorli o'quvchilar bilan tizimli ishlash ko'nikmasi. | 
+135 | 25 | O‘quvchilarni individual qo‘llab-quvvatlash | Pedagogik "diagnostika" nima uchun o'tkaziladi? | O'quvchining bilim darajasi va qiziqishlarini aniqlab, yordam berish uchun | Faqat baho qo'yish uchun | O'quvchini maktabdan chetlashtirish uchun | Diagnostik tahlil asosida ta'limni rejalashtirish. | 
+136 | 26 | O‘qituvchining kasbiy rivojlanish trayektoriyasi (PDP) | "Individual rivojlanish rejasi" (PDP)ning asosiy vazifasi nima? | O'qituvchining o'z kasbiy maqsadlari va malaka oshirish bosqichlarini belgilashi | Faqat yillik ish rejasini to'ldirish | Faqat o'quvchilarning baholarini tahlil qilish | Shaxsiy va kasbiy rivojlanishni rejalashtirish ko'nikmasi. | 
+137 | 26 | O‘qituvchining kasbiy rivojlanish trayektoriyasi (PDP) | O'qituvchining "refleksiv amaliyotchi" bo'lishi nimani anglatadi? | O'z darslarini muntazam tahlil qilib, xatolardan xulosa chiqarishni | Faqat darslikdagi qoidalarni yodlatishni | Faqat boshqa o'qituvchilarni tanqid qilishni | O'z faoliyatiga tanqidiy nazar tashlash va o'sish. | 
+138 | 26 | O‘qituvchining kasbiy rivojlanish trayektoriyasi (PDP) | Kasbiy rivojlanishda "Peer observation" (hamkasb darsini kuzatish) nima beradi? | Hamkasblardan yangi metodlarni o'rganish va tajriba almashish | Faqat o'qituvchining xatosini topish | Dars vaqtini o'zaro suhbat bilan o'tkazish | Hamkorlik orqali kasbiy mahoratni oshirish. | 
+139 | 27 | Dizayn-fikrlash (Design Thinking) ta’limda | Dizayn-fikrlashning "Empatiya" bosqichida o'qituvchi nima qiladi? | O'quvchining muammosi va ehtiyojlarini uning ko'zi bilan tushunishga harakat qiladi | Faqat o'quvchini darsdan haydab chiqaradi | Faqat o'quvchining bahosini pasaytiradi | O'quvchiga yo'naltirilgan muammolarni aniqlash. | 
+140 | 27 | Dizayn-fikrlash (Design Thinking) ta’limda | Dizayn-fikrlashda "Ideate" (G'oya yaratish) bosqichining maqsadi? | Muammoning yechimi uchun iloji boricha ko'p va turli g'oyalarni o'ylab topish | Faqat bitta to'g'ri javobni qidirish | Faqat darslikdagi g'oyalarni ko'chirish | Ijodiy va kreativ yechimlar topish ko'nikmasi. | 
+141 | 27 | Dizayn-fikrlash (Design Thinking) ta’limda | Ta'limda "Prototip yaratish" (Prototype) nima degani? | Yangi metod yoki g'oyaning dastlabki sodda modelini amalda sinab ko'rish | Faqat rasm chizish | Faqat hisobot yozish | Innovatsion g'oyalarni amaliyotda sinash. | 
+142 | 28 | Yumshoq ko‘nikmalarni (Soft skills) baholash | Qaysi ko'nikma "Yumshoq ko'nikmalar" (Soft skills) sirasiga kiritiladi? | Kommunikativlik va jamoada ishlash | Faqat matematik hisob-kitoblar | Faqat kompyuterda matn terish | 21-asr ko'nikmalarini farqlash va baholash. | 
+143 | 28 | Yumshoq ko‘nikmalarni (Soft skills) baholash | O'quvchida "moslashuvchanlik" (Adaptability) qanday baholanadi? | Yangi vaziyat va o'zgarishlarga qanchalik tez moslasha olishi bilan | Faqat intizomi bilan | Faqat yodlash qobiliyati bilan | Shaxsiy fazilatlarni baholash mezonlari. | 
+144 | 28 | Yumshoq ko‘nikmalarni (Soft skills) baholash | "Liderlik" ko'nikmasini baholashda nimaga e'tibor beriladi? | Guruhni umumiy maqsad yo'lida birlashtirish va mas'uliyatni olishga | Faqat baland ovozda gapirishga | Faqat buyruq berishga | Ijtimoiy liderlik va mas'uliyatni baholash. | 
+145 | 29 | Ota-onalar bilan samarali muloqot strategiyalari | Ota-onalar bilan muloqotda "Sandvich" metodi nima? | Salbiy ma'lumotni ikkita ijobiy ma'lumot orasida berish | Faqat ovqatlanish haqida gaplashish | Faqat muammolarni aytish | Konstruktiv muloqot va hamkorlikni o'rnatish. | 
+146 | 29 | Ota-onalar bilan samarali muloqot strategiyalari | Ota-onalar bilan uchrashuvning asosiy maqsadi nima bo'lishi kerak? | Bolaning rivojlanishi uchun hamkorlik yo'llarini topish | Faqat maktab fondi uchun pul yig'ish | Faqat bolaning yomon xulqini shikoyat qilish | Ota-onalar bilan hamkorlik muhitini yaratish. | 
+147 | 29 | Ota-onalar bilan samarali muloqot strategiyalari | Muloqotda "faol tinglash" ota-ona bilan munosabatga qanday ta'sir qiladi? | Ishonch muhitini yaratadi va tushunmovchiliklarni kamaytiradi | Muloqotni qisqartiradi | Ota-onani zeriktiradi | Pedagogik muloqot madaniyatini shakllantirish. | 
+148 | 30 | Ta’limda innovatsion menejment va liderlik | "Lider-o'qituvchi"ning asosiy xususiyati nima? | Hamkasblarini o'z namunasida ilhomlantirish va o'zgarishlarga boshlash | Faqat buyruqlar asosida ishlash | Faqat dars o'tish bilan cheklanish | Ta'limda yetakchilik va innovatsion boshqaruv. | 
+149 | 30 | Ta’limda innovatsion menejment va liderlik | Innovatsion menejmentda "qarshiliklarni boshqarish" nima? | Yangilikka qarshi bo'lganlarni ishontirish va jarayonga jalb qilish | Yangilikni majburan joriy etish | Hech qanday o'zgarish qilmaslik | Islohotlarni tizimli boshqarish ko'nikmasi. | 
+150 | 30 | Ta’limda innovatsion menejment va liderlik | Jamoada "demokratik boshqaruv" uslubi qanday bo'ladi? | Qarorlar jamoa fikrini inobatga olgan holda qabul qilinadi | Hamma narsa faqat rahbar aytganidek bo'ladi | Hech kim hech narsa uchun javob bermaydi | Jamoaviy qaror qabul qilish va hamkorlik. | 
+151 | 31 | Ta’lim sifatini boshqarish va ichki monitoring | Ichki monitoringning (Internal monitoring) asosiy vazifasi nima? | Ta'lim jarayonidagi kamchiliklarni aniqlash va o'z vaqtida tuzatish | O'qituvchilarni faqat jazolash | O'quvchilarni maktabdan chetlashtirish | Ta'lim sifatini tizimli nazorat qilish va tahlil qilish. | 
+152 | 31 | Ta’lim sifatini boshqarish va ichki monitoring | Ta'lim sifatini o'lchashda "KPI" (Key Performance Indicators) nima? | Faoliyat samaradorligini ko'rsatuvchi asosiy indikatorlar | Faqat o'quvchilarning kundalik bahosi | O'qituvchining darsdagi tashqi ko'rinishi | Natijalarni indikatorlar asosida baholash ko'nikmasi. | 
+153 | 31 | Ta’lim sifatini boshqarish va ichki monitoring | Ichki audit natijalari kimga taqdim etilishi kerak? | Metodik kengash va o'qituvchilar jamoasiga (rivojlanish uchun) | Faqat ota-onalarga | Faqat o'quvchilarga | Monitoring natijalarini shaffof muhokama qilish. | 
+154 | 32 | Darsdan tashqari faoliyatni mazmunli tashkil etish | Darsdan tashqari faoliyatning (extracurricular) ta'limiy ahamiyati? | O'quvchining qiziqishlarini darsdan tashqari muhitda rivojlantirish | Faqat vaqtni o'tkazish | Faqat imtihonlarga tayyorlanish | Dars va darsdan tashqari jarayonlarni integratsiyalash. | 
+155 | 32 | Darsdan tashqari faoliyatni mazmunli tashkil etish | To'garak ishlarini rejalashtirishda nima ustuvor hisoblanadi? | O'quvchilarning ehtiyoji va qobiliyatini hisobga olish | Faqat o'qituvchining xohishi | Faqat maktab binosining bo'shligi | Qiziqishga asoslangan ta'lim muhitini yaratish. | 
+156 | 32 | Darsdan tashqari faoliyatni mazmunli tashkil etish | Ekskursiya metodining darsdagi o'rni? | Nazariy bilimlarni real amaliyot bilan bog'lash | Faqat sayohat qilish | Darslarni bekor qilish uchun bahona | Amaliy ko'nikmalarni hayotiy vaziyatlarda shakllantirish. | 
+157 | 33 | O‘quvchilarni ijtimoiy moslashuvi va kasbga yo‘naltirish | O'quvchini kasbga yo'naltirishda (career guidance) diagnostika nima beradi? | O'quvchining shaxsiy moyilligi va qobiliyatini aniqlashni | Faqat eng yuqori maoshli kasbni topishni | Faqat ota-onaning xohishini bilishni | O'quvchilarning professional moyilligini aniqlash. | 
+158 | 33 | O‘quvchilarni ijtimoiy moslashuvi va kasbga yo‘naltirish | Ijtimoiy moslashuv (Social adaptation) o'quvchida qanday ko'rinadi? | Jamiyatdagi normalar va guruhdagi munosabatlarga kirisha olishida | Faqat darslarni a'lo bahoga o'qishida | Faqat jismoniy sog'lomligida | O'quvchining sotsial kompetentligini rivojlantirish. | 
+159 | 33 | O‘quvchilarni ijtimoiy moslashuvi va kasbga yo‘naltirish | "Soft skills" kasb tanlashda qanchalik muhim? | Texnik bilimlardan kam bo'lmagan darajada muhim | Umuman muhim emas | Faqat san'at sohasi uchun muhim | Kasbiy muvaffaqiyat omillarini tushunish. | 
+160 | 34 | Raqamli pedagogika va tarmoq etiketi (Netiquette) | Tarmoq etiketi (Netiquette) deganda nima tushuniladi? | Internet tarmog'ida muloqot qilishning odob-axloq qoidalari | Kompyuterni tezkor ishlatish usullari | Faqat ijtimoiy tarmoqlarda reklama qilish | Raqamli muhitda professional muloqot madaniyati. | 
+161 | 34 | Raqamli pedagogika va tarmoq etiketi (Netiquette) | Raqamli pedagogikada "Cyber-safety" nima uchun muhim? | O'quvchilarni onlayn xavflar va noto'g'ri axborotdan himoya qilish uchun | Faqat kompyuter viruslaridan himoyalanish uchun | Faqat internet tezligini oshirish uchun | Raqamli xavfsizlik va axborot savodxonligi. | 
+162 | 34 | Raqamli pedagogika va tarmoq etiketi (Netiquette) | O'qituvchining ijtimoiy tarmoqdagi profili uning imidjiga qanday ta'sir qiladi? | U professional etika va namuna bo'lishi kerak | Hech qanday ta'sir qilmaydi | Faqat shaxsiy hayot sifatida ko'riladi | O'qituvchining raqamli imidjini boshqarish. | 
+163 | 35 | Pedagogik tahlil va prognozlashtirish | Pedagogik prognozlashtirish (Forecasting) nima? | Kutilayotgan natijalarni oldindan ilmiy asoslangan holda belgilash | Faqat o'tgan yilgi natijalarni hisoblash | Faqat tasodifiy taxminlar qilish | Ta'lim natijalarini prognoz qilish va rejalashtirish. | 
+164 | 35 | Pedagogik tahlil va prognozlashtirish | Tahlil (Analysis) va sintez (Synthesis) o'rtasidagi farq? | Tahlil - qismlarga ajratish, sintez - umumlashtirish | Ikkalasi ham bir xil ma'noni bildiradi | Faqat matematika fanida ishlatiladi | Mantiqiy va pedagogik tahlil usullarini qo'llash. | 
+165 | 35 | Pedagogik tahlil va prognozlashtirish | SWAT-tahlil pedagogikada nima uchun ishlatiladi? | Kuchli va kuchsiz tomonlar, imkoniyat va xavflarni aniqlash uchun | Faqat o'quvchilar sonini sanash uchun | Faqat o'qituvchilar ro'yxatini tuzish uchun | Strategik tahlil va rivojlanish rejalarini tuzish. | 
+166 | 31 | Ta’lim sifatini boshqarish va ichki monitoring | Ichki monitoringning (Internal monitoring) asosiy vazifasi nima? | Ta'lim jarayonidagi kamchiliklarni aniqlash va o'z vaqtida tuzatish | O'qituvchilarni faqat jazolash | O'quvchilarni maktabdan chetlashtirish | Ta'lim sifatini tizimli nazorat qilish va tahlil qilish. | 
+167 | 31 | Ta’lim sifatini boshqarish va ichki monitoring | Ta'lim sifatini o'lchashda "KPI" (Key Performance Indicators) nima? | Faoliyat samaradorligini ko'rsatuvchi asosiy indikatorlar | Faqat o'quvchilarning kundalik bahosi | O'qituvchining darsdagi tashqi ko'rinishi | Natijalarni indikatorlar asosida baholash ko'nikmasi. | 
+168 | 31 | Ta’lim sifatini boshqarish va ichki monitoring | Ichki audit natijalari kimga taqdim etilishi kerak? | Metodik kengash va o'qituvchilar jamoasiga (rivojlanish uchun) | Faqat ota-onalarga | Faqat o'quvchilarga | Monitoring natijalarini shaffof muhokama qilish. | 
+169 | 32 | Darsdan tashqari faoliyatni mazmunli tashkil etish | Darsdan tashqari faoliyatning (extracurricular) ta'limiy ahamiyati? | O'quvchining qiziqishlarini darsdan tashqari muhitda rivojlantirish | Faqat vaqtni o'tkazish | Faqat imtihonlarga tayyorlanish | Dars va darsdan tashqari jarayonlarni integratsiyalash. | 
+170 | 32 | Darsdan tashqari faoliyatni mazmunli tashkil etish | Darsdan tashqari faoliyatni mazmunli tashkil etishning muhim omili? | O'quvchilarning ixtiyoriy ishtiroki va qiziqishi | Majburiylik | Faqat baholash | O'quvchilarning ijodiy salohiyatini oshirish.
+    `;
+
+    // AUDIO SETUP (Web Audio API)
+    // Tashqi fayllar ishlatmasdan to'g'ridan-to'g'ri kod orqali tovush yaratamiz
+    let audioCtx;
+
+    function initAudio() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+        // AudioContext ba'zi brauzerlarda foydalanuvchi hodisasidan keyin ishga tushadi
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playSound(type) {
+        if (!audioCtx) initAudio();
+
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        const currentTime = audioCtx.currentTime;
+
+        if (type === 'correct') {
+            // "Ding" - Yoqimli, baland (Sine wave)
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(880, currentTime); // A5 notasi
+            oscillator.frequency.exponentialRampToValueAtTime(440, currentTime + 0.1); 
+            gainNode.gain.setValueAtTime(0.1, currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, currentTime + 0.5);
+            
+            oscillator.start(currentTime);
+            oscillator.stop(currentTime + 0.5);
+        } else {
+            // "Buzz" - Yoqimsiz, past (Sawtooth wave)
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(150, currentTime); // Past chastota
+            oscillator.frequency.linearRampToValueAtTime(100, currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.1, currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, currentTime + 0.3);
+            
+            oscillator.start(currentTime);
+            oscillator.stop(currentTime + 0.3);
+        }
+    }
+
+
+    // Data Parsing Logic
+    let questions = [];
+    
+    function parseQuizData(data) {
+        const lines = data.trim().split('\n');
+        const parsedQuestions = [];
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+
+            const parts = line.split('|').map(part => part.trim());
+            if (parts.length < 8) continue;
+
+            const questionObj = {
+                id: parts[1],
+                topic: parts[2],
+                text: parts[3],
+                options: [
+                    { text: parts[4], correct: true },
+                    { text: parts[5], correct: false },
+                    { text: parts[6], correct: false }
+                ]
+            };
+            parsedQuestions.push(questionObj);
+        }
+        return parsedQuestions;
+    }
+
+    // App State
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // DOM Elements
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    
+    const totalQuestionsDisplay = document.getElementById('totalQuestionsDisplay');
+    const topicDisplay = document.getElementById('topicDisplay');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackMessage = document.getElementById('feedbackMessage');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBar = document.getElementById('progressBar');
+
+    const finalScoreDisplay = document.getElementById('finalScore');
+    const correctCountDisplay = document.getElementById('correctCount');
+    const wrongCountDisplay = document.getElementById('wrongCount');
+
+    // Initialize App
+    function init() {
+        questions = parseQuizData(rawData);
+        totalQuestionsDisplay.innerText = questions.length;
+    }
+
+    // Navigation
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startQuiz() {
+        // Audio ni ishga tushirish
+        initAudio();
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        switchScreen('quizScreen');
+        loadQuestion();
+    }
+
+    function restartQuiz() {
+        switchScreen('startScreen');
+    }
+
+    // Quiz Logic
+    function loadQuestion() {
+        const currentQ = questions[currentQuestionIndex];
+        
+        isAnswered = false;
+        feedbackMessage.innerText = "";
+        feedbackMessage.className = "feedback-msg";
+        nextBtn.disabled = true;
+        nextBtn.innerText = (currentQuestionIndex === questions.length - 1) ? "Natijalarni ko'rish" : "Keyingi savol";
+
+        topicDisplay.innerText = currentQ.topic;
+        questionText.innerText = currentQ.text;
+        
+        const progress = ((currentQuestionIndex) / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        optionsContainer.innerHTML = '';
+        
+        const shuffledOptions = [...currentQ.options].sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => handleAnswer(btn, opt);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(selectedBtn, optionData) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const allBtns = optionsContainer.querySelectorAll('.option-btn');
+
+        if (optionData.correct) {
+            // To'g'ri javob
+            playSound('correct'); // AUDIO
+            selectedBtn.classList.add('correct');
+            feedbackMessage.innerText = "To'g'ri! 🎉";
+            feedbackMessage.classList.add('success');
+            score++;
+        } else {
+            // Noto'g'ri javob
+            playSound('wrong'); // AUDIO
+            selectedBtn.classList.add('wrong');
+            feedbackMessage.innerText = "Noto'g'ri ❌";
+            feedbackMessage.classList.add('error');
+            
+            const currentQ = questions[currentQuestionIndex];
+            const correctText = currentQ.options[0].text; 
+            allBtns.forEach(btn => {
+                if (btn.innerText === correctText) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        allBtns.forEach(btn => btn.disabled = true);
+        nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        switchScreen('resultScreen');
+        progressBar.style.width = '100%';
+
+        const percentage = Math.round((score / questions.length) * 100);
+        finalScoreDisplay.innerText = `${percentage}%`;
+        correctCountDisplay.innerText = score;
+        wrongCountDisplay.innerText = questions.length - score;
+
+        if (percentage >= 80) {
+            finalScoreDisplay.style.borderColor = 'var(--success-color)';
+            finalScoreDisplay.style.color = 'var(--success-color)';
+        } else if (percentage >= 50) {
+            finalScoreDisplay.style.borderColor = '#f59e0b'; 
+            finalScoreDisplay.style.color = '#f59e0b';
+        } else {
+            finalScoreDisplay.style.borderColor = 'var(--error-color)';
+            finalScoreDisplay.style.color = 'var(--error-color)';
+        }
+    }
+
+    // Run Init
+    init();
+
+</script>
+
+</body>
+</html>
